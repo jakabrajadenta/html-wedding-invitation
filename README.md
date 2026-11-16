@@ -19,15 +19,22 @@ Tampilan alternatif bertema songket Minang (cokelat gelap, merah, emas) dengan b
 - `?to=` dan `#bagian` berlaku juga, misalnya `v2/?to=Bapak%20Ahmad#acara`. Bagian tambahannya adalah `beranda` dan `photobooth`.
 - Photobooth butuh HTTPS (GitHub Pages) atau `localhost`. Foto hanya diproses di perangkat tamu.
 
-## Versi 3 (kertas dan tinta)
+## Versi 3 (pemandangan Minang)
 
 **Link V3:** https://jakabrajadenta.github.io/html-wedding-invitation/v3/
 
-Tampilan yang tenang seperti undangan cetak: kertas hijau pucat, tinta hijau tua, dan sulur daun sirih yang digambar seperti goresan tangan. Sirih dipilih karena dalam adat Minang, tamu diundang dengan sirih di carano. Gerak hanya ada pada gambar tinta (sulur tumbuh, sketsa rumah gadang, coretan pilihan RSVP), sedangkan teks selalu diam.
+Tata letaknya mengikuti undangan referensi bertema Minang: sampul dengan kartu nama, pemandangan pembuka dengan kupu-kupu, kartu mempelai, hitung mundur merah marun, kartu acara berbentuk lonjong, photobooth, cerita bergaris waktu, kartu hadiah melengkung, dan RSVP.
 
-- Semua file ada di folder `v3/`. Isi tetap dibaca dari `data/wedding.json`, dan musiknya memakai file yang sama dengan V2.
-- Sulur digambar oleh kode di `v3/assets/js/app.js` (`addVine`), jadi tiap sulur sedikit berbeda.
+- Semua ilustrasi (pohon, kelapa, gunung, rumah gadang, bunga, kupu-kupu, tepi songket) digambar oleh kode di `v3/assets/js/art.js`. Tidak ada berkas gambar dari pihak lain.
+- Belum ada foto. Bingkai mempelai diisi inisial dan ilustrasi.
+- Isi tetap dibaca dari `data/wedding.json`, dan musiknya memakai file yang sama dengan V2.
 - `?to=` dan `#bagian` berlaku juga, misalnya `v3/?to=Bapak%20Ahmad#acara`.
+
+## Versi 4 (kertas dan tinta)
+
+**Link V4:** https://jakabrajadenta.github.io/html-wedding-invitation/v4/
+
+Tampilan yang tenang seperti undangan cetak: kertas hijau pucat, tinta hijau tua, dan sulur daun sirih yang digambar seperti goresan tangan. Gerak hanya ada pada gambar tinta, sedangkan teks selalu diam. Semua file ada di folder `v4/`.
 
 ## Mengubah isi undangan
 

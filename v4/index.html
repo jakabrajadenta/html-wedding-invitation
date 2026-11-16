@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#eff1e7">
+  <title>Undangan Pernikahan</title>
+  <meta name="description" content="Undangan pernikahan online.">
+  <meta property="og:title" content="Undangan Pernikahan">
+  <meta property="og:description" content="Dengan penuh syukur, kami mengundang Anda untuk hadir dan berbagi doa.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23eff1e7'/%3E%3Cpath d='M16 27C6 20 5 10 16 5C27 10 26 20 16 27Z' fill='%2340624a'/%3E%3Cpath d='M16 26V8' stroke='%23eff1e7' stroke-width='1.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Amiri:wght@400;700&family=Libre+Caslon+Text:ital,wght@0,400;1,400&family=Kalam:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="is-locked">
+  <!-- Filter yang membuat garis sedikit bergelombang seperti goresan tinta tangan. -->
+  <svg width="0" height="0" class="svg-defs" aria-hidden="true">
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/>
+      <feDisplacementMap in="SourceGraphic" scale="2.2"/>
+    </filter>
+  </svg>
+
+  <div id="draft-banner" class="draft-banner" hidden>Preview. Tanggal dan lokasi masih sementara.</div>
+
+  <!-- Sampul: selembar kartu yang diangkat saat undangan dibuka. -->
+  <section id="cover" class="cover" aria-label="Sampul undangan">
+    <svg class="vine cover-vine breeze" id="cover-vine" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+    <div class="cover-body">
+      <p class="cover-kind">Undangan pernikahan</p>
+      <h1 class="names" id="cover-names"></h1>
+      <p class="cover-date" id="cover-date"></p>
+      <div class="guest">
+        <p>Kepada Yth.</p>
+        <p class="guest-name" id="guest-name">Bapak/Ibu/Saudara/i</p>
+      </div>
+      <button id="open-invitation" class="btn" type="button">Buka undangan</button>
+      <p id="load-error" class="load-error" role="alert" hidden></p>
+      <noscript><p class="load-error">Undangan ini membutuhkan JavaScript agar isinya dapat ditampilkan.</p></noscript>
+    </div>
+  </section>
+
+  <div class="page">
+    <main id="content" tabindex="-1">
+
+      <section id="salam" class="section center">
+        <p class="arabic arabic-lg" lang="ar" dir="rtl" data-key="opening.basmalah"></p>
+        <p class="salam" data-key="opening.salam"></p>
+        <p data-key="opening.intro"></p>
+        <svg class="vine sprig" data-sprig="11" viewBox="0 0 200 60" aria-hidden="true"></svg>
+        <blockquote class="verse">
+          <p class="arabic" lang="ar" dir="rtl" data-key="opening.verse.arabic"></p>
+          <p data-key="opening.verse.translation"></p>
+          <cite data-key="opening.verse.source"></cite>
+        </blockquote>
+      </section>
+
+      <section id="mempelai" class="section center">
+        <h2>Mempelai</h2>
+        <p data-key="couple.intro"></p>
+        <article class="person" data-person="bride"></article>
+        <p class="amp-large" aria-hidden="true">&amp;</p>
+        <article class="person" data-person="groom"></article>
+      </section>
+
+      <svg class="vine sprig sprig-between" data-sprig="23" viewBox="0 0 200 60" aria-hidden="true"></svg>
+
+      <section id="acara" class="section">
+        <h2>Hari bahagia</h2>
+        <p class="event-day" id="event-day"></p>
+        <p class="countdown" id="countdown" role="timer" aria-label="Hitung mundur menuju acara" hidden></p>
+        <div id="events" class="program"></div>
+      </section>
+
+      <svg class="vine sprig sprig-between" data-sprig="37" viewBox="0 0 200 60" aria-hidden="true"></svg>
+
+      <section id="cerita" class="section">
+        <h2 data-key="story.title"></h2>
+        <p class="lead" data-key="story.intro"></p>
+        <div class="story" id="story-wrap">
+          <svg class="vine story-vine" id="story-vine" aria-hidden="true"></svg>
+          <div id="story"></div>
+          <p class="signature" data-key="story.signature"></p>
+        </div>
+      </section>
+
+      <svg class="vine sprig sprig-between" data-sprig="41" viewBox="0 0 200 60" aria-hidden="true"></svg>
+
+      <section id="info" class="section">
+        <h2 data-key="guestInfo.title"></h2>
+        <ul id="guest-info" class="notes"></ul>
+      </section>
+
+      <section id="photobooth" class="section">
+        <h2>Foto kenangan</h2>
+        <p class="lead">Ambil swafoto berbingkai undangan kami, lalu simpan atau bagikan. Foto hanya diproses di perangkat Anda.</p>
+        <div class="booth">
+          <div class="polaroid" id="polaroid">
+            <div class="polaroid-photo">
+              <video id="booth-video" playsinline muted hidden></video>
+              <p class="booth-idle" id="booth-idle">Kamera belum dibuka</p>
+              <span class="booth-count" id="booth-count" aria-live="assertive"></span>
+            </div>
+            <p class="polaroid-caption" id="polaroid-caption"></p>
+            <img id="booth-result" alt="Hasil swafoto berbingkai undangan" hidden>
+          </div>
+          <div class="booth-filters" id="booth-filters" role="radiogroup" aria-label="Filter foto" hidden></div>
+          <div class="booth-actions">
+            <button class="btn" id="booth-start" type="button">Buka kamera</button>
+            <button class="btn" id="booth-shot" type="button" hidden>Ambil foto</button>
+            <a class="btn" id="booth-download" download="swafoto-pernikahan.jpg" hidden>Simpan foto</a>
+            <button class="btn-quiet" id="booth-share" type="button" hidden>Bagikan</button>
+            <button class="btn-quiet" id="booth-retake" type="button" hidden>Foto ulang</button>
+          </div>
+          <p class="booth-note" id="booth-note" role="status"></p>
+        </div>
+      </section>
+
+      <svg class="vine sprig sprig-between" data-sprig="59" viewBox="0 0 200 60" aria-hidden="true"></svg>
+
+      <section id="hadir" class="section">
+        <h2>Konfirmasi kehadiran</h2>
+        <p class="lead" data-key="rsvp.intro"></p>
+        <form id="rsvp-form" class="form">
+          <label for="rsvp-name">Nama</label>
+          <input id="rsvp-name" name="name" type="text" maxlength="60" autocomplete="name" required>
+
+          <fieldset>
+            <legend>Kehadiran</legend>
+            <div class="choices">
+              <label class="choice">
+                <input type="radio" name="attend" value="Insya Allah hadir" required>
+                <span>Insya Allah hadir</span>
+                <svg class="scribble" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M10 23C6 9 38 3 60 4C86 5 98 12 95 22C92 34 64 38 42 37C18 36 2 31 9 16"/></svg>
+              </label>
+              <label class="choice">
+                <input type="radio" name="attend" value="Mohon maaf, belum dapat hadir">
+                <span>Belum dapat hadir</span>
+                <svg class="scribble" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="M8 20C7 8 36 4 58 3C84 3 97 11 96 21C94 33 68 37 44 38C20 37 3 32 7 17"/></svg>
+              </label>
+            </div>
+          </fieldset>
+
+          <label for="rsvp-count">Jumlah orang</label>
+          <div class="stepper">
+            <button type="button" data-step="-1" aria-label="Kurangi jumlah">&minus;</button>
+            <input id="rsvp-count" name="count" type="number" min="1" max="10" value="1" inputmode="numeric">
+            <button type="button" data-step="1" aria-label="Tambah jumlah">+</button>
+          </div>
+
+          <label for="rsvp-message">Ucapan dan doa (boleh dikosongkan)</label>
+          <textarea id="rsvp-message" name="message" rows="3" maxlength="300"></textarea>
+
+          <button class="btn" type="submit">Kirim lewat WhatsApp</button>
+          <p id="rsvp-note" class="form-note" role="status" hidden></p>
+        </form>
+      </section>
+
+      <svg class="vine sprig sprig-between" data-sprig="67" viewBox="0 0 200 60" aria-hidden="true"></svg>
+
+      <section id="hadiah" class="section">
+        <h2>Tanda kasih</h2>
+        <p class="lead" data-key="gifts.intro"></p>
+        <div id="gifts" class="ledger"></div>
+      </section>
+
+      <section id="doa" class="section center closing">
+        <svg class="vine sprig" data-sprig="71" viewBox="0 0 200 60" aria-hidden="true"></svg>
+        <p class="arabic" lang="ar" dir="rtl" data-key="closing.prayer.arabic"></p>
+        <p data-key="closing.prayer.translation"></p>
+        <cite data-key="closing.prayer.source"></cite>
+        <p class="thanks" data-key="closing.thanks"></p>
+        <p class="salam" data-key="closing.salam"></p>
+        <p data-key="closing.signature"></p>
+        <p class="names names-closing" id="closing-names"></p>
+
+        <!-- Rumah gadang, digambar sebagai sketsa tinta. -->
+        <svg class="vine house" id="house" viewBox="0 0 600 330" aria-hidden="true">
+          <g filter="url(#ink)">
+            <path class="wash" d="M0 150C30 135 45 80 22 2C60 70 100 100 140 104C165 95 175 70 162 30C190 80 230 96 262 92C285 80 298 40 300 0C302 40 315 80 338 92C370 96 410 80 438 30C425 70 435 95 460 104C500 100 540 70 578 2C555 80 570 135 600 150Z" transform="translate(5 6)"/>
+            <g class="lines">
+              <path class="stem" pathLength="1" style="--t:0.00" d="M0 150C30 135 45 80 22 2C60 70 100 100 140 104C165 95 175 70 162 30C190 80 230 96 262 92C285 80 298 40 300 0C302 40 315 80 338 92C370 96 410 80 438 30C425 70 435 95 460 104C500 100 540 70 578 2C555 80 570 135 600 150"/>
+              <path class="stem" pathLength="1" style="--t:0.28" d="M26 150H574"/>
+              <path class="stem thin" pathLength="1" style="--t:0.33" d="M40 118C70 122 110 124 150 122M196 112C220 114 244 112 268 106M332 106C356 112 380 114 404 112M450 122C490 124 530 122 560 118"/>
+              <path class="stem" pathLength="1" style="--t:0.44" d="M246 150L300 82L354 150"/>
+              <path class="stem" pathLength="1" style="--t:0.55" d="M40 152V232H560V152"/>
+              <path class="stem thin" pathLength="1" style="--t:0.72" d="M66 172H90V206H66ZM110 172H134V206H110ZM154 172H178V206H154ZM198 172H222V206H198ZM378 172H402V206H378ZM422 172H446V206H422ZM466 172H490V206H466ZM510 172H534V206H510Z"/>
+              <path class="stem" pathLength="1" style="--t:0.83" d="M276 232V186C284 170 316 170 324 186V232"/>
+              <path class="stem thin" pathLength="1" style="--t:0.94" d="M64 234V296M124 234V296M184 234V296M244 234V296M356 234V296M416 234V296M476 234V296M536 234V296"/>
+              <path class="stem thin" pathLength="1" style="--t:1.04" d="M274 244H326M268 260H332M262 276H338M256 292H344"/>
+              <path class="stem" pathLength="1" style="--t:1.16" d="M4 300C80 296 150 303 240 299C330 295 420 304 500 299C540 297 570 300 596 298"/>
+              <path class="stem thin" pathLength="1" style="--t:1.26" d="M18 300C16 290 12 284 8 280M22 300C24 290 28 286 32 282M572 299C570 290 566 285 562 282M578 299C580 291 584 287 588 284"/>
+            </g>
+          </g>
+        </svg>
+        <p class="credits" id="music-credit"></p>
+      </section>
+    </main>
+
+    <audio id="music" loop preload="none"></audio>
+    <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" aria-label="Nyalakan musik" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        <ellipse cx="6.5" cy="18" rx="2.6" ry="2.1" fill="currentColor"/>
+        <ellipse cx="16.5" cy="16" rx="2.6" ry="2.1" fill="currentColor"/>
+        <path class="music-slash" d="M3 3l18 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <template id="person-template">
+    <h3 class="person-name"></h3>
+    <p class="person-parents"></p>
+    <p class="person-origin" hidden></p>
+  </template>
+
+  <template id="event-template">
+    <article class="event">
+      <p class="event-time"></p>
+      <div class="event-body">
+        <h3 class="event-name"></h3>
+        <p class="event-note" hidden></p>
+        <p class="event-venue"></p>
+        <p class="event-address"></p>
+        <p class="event-links">
+          <a class="btn-quiet event-map" target="_blank" rel="noopener">Buka peta</a>
+          <a class="btn-quiet event-calendar" target="_blank" rel="noopener">Simpan ke kalender</a>
+        </p>
+      </div>
+    </article>
+  </template>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
