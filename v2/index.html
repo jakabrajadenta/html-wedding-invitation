@@ -289,13 +289,40 @@
           </div>
           <label for="rsvp-message">Ucapan dan doa (opsional) <span class="char-count" id="rsvp-chars">0/300</span></label>
           <textarea id="rsvp-message" name="message" rows="3" maxlength="300"></textarea>
+          <fieldset id="rsvp-to-field" hidden>
+            <legend>Kirim konfirmasi ke</legend>
+            <div class="choices" id="rsvp-to"></div>
+          </fieldset>
           <button class="btn btn-crimson" type="submit">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
-            Kirim lewat WhatsApp
+            Kirim &amp; Posting Ucapan
           </button>
+          <p class="form-hint">Ucapan Anda langsung tampil di bawah dan sekaligus dikirim lewat WhatsApp.</p>
           <p id="rsvp-note" class="form-note" role="status" hidden></p>
         </form>
+
+        <div class="wishes" id="wishes" data-anim="fade-up">
+          <h3 class="wishes-title script">Ucapan &amp; Doa</h3>
+          <p class="wishes-summary" id="wishes-summary"></p>
+          <ol class="wish-list" id="wish-list"></ol>
+          <p class="wishes-empty" id="wishes-empty" hidden>Belum ada ucapan. Jadilah yang pertama mendoakan kami.</p>
+          <button class="btn btn-outline" id="wishes-more" type="button" hidden>Tampilkan lebih banyak</button>
+        </div>
       </section>
+
+      <template id="wish-template">
+        <li class="wish-card">
+          <div class="wish-head">
+            <span class="wish-avatar" aria-hidden="true"></span>
+            <div class="wish-meta">
+              <p class="wish-name"></p>
+              <p class="wish-sub"></p>
+            </div>
+            <span class="wish-badge"></span>
+          </div>
+          <p class="wish-text"></p>
+        </li>
+      </template>
 
       <!-- Hadiah -->
       <section id="hadiah" class="section night lattice">
