@@ -316,10 +316,12 @@ function renderGifts(accounts) {
   document.getElementById('gifts').replaceChildren(...nodes);
 }
 
-// Ucapan tamu tanpa database:
-// - data/ucapan.json berisi ucapan yang sudah dimuat untuk semua tamu (diperbarui lewat commit).
-// - localStorage menyimpan ucapan yang dikirim dari perangkat ini, supaya langsung tampil
-//   bagi pengirimnya walau belum masuk ucapan.json.
+// Ucapan tamu:
+// - rsvp.wishesEndpoint (Google Apps Script di atas Google Sheets) menyimpan dan membagikan
+//   ucapan ke semua tamu. Kode skripnya ada di tools/google-apps-script/Code.gs.
+// - data/ucapan.json tetap dibaca untuk ucapan yang dimasukkan manual.
+// - localStorage menyimpan ucapan dari perangkat ini, supaya langsung tampil bagi pengirimnya
+//   walau Sheet sedang lambat atau belum diatur.
 const WISHES_FILE = '../data/ucapan.json';
 const WISHES_KEY = 'undangan-elsha-jaka:ucapan';
 const WISHES_PAGE = 8;
@@ -357,13 +359,24 @@ function formatWishDate(value) {
   return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function createWishBoard() {
+function fetchSheetWishes(endpoint) {
+  return fetch(endpoint, { cache: 'no-store' })
+    .then((response) => {
+      if (!response.ok) throw new Error(`Ucapan: ${response.status}`);
+      return response.json();
+    })
+    .then((body) => (Array.isArray(body?.wishes) ? body.wishes : []));
+}
+
+function createWishBoard(endpoint) {
   const list = document.getElementById('wish-list');
   const empty = document.getElementById('wishes-empty');
   const summary = document.getElementById('wishes-summary');
   const more = document.getElementById('wishes-more');
   const template = document.getElementById('wish-template');
   let shared = [];
+  let fromSheet = [];
+  let fromFile = [];
   let limit = WISHES_PAGE;
 
   function merged() {
@@ -372,7 +385,7 @@ function createWishBoard() {
       .filter((wish) => !sharedKeys.has(wishKey(wish)))
       .map((wish) => ({ ...wish, local: true }));
     return [...local, ...shared]
-      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
   }
 
   function render() {
@@ -417,13 +430,37 @@ function createWishBoard() {
     render();
   });
 
+  function setShared() {
+    // Ucapan yang sama (nama dan isi) dari Sheet dan file manual cukup tampil sekali.
+    const seen = new Set();
+    shared = [...fromSheet, ...fromFile].filter((wish) => {
+      const key = wishKey(wish);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    render();
+  }
+
+  function setSheet(wishes) {
+    fromSheet = wishes;
+    setShared();
+  }
+
+  function reload() {
+    if (!endpoint) return Promise.resolve();
+    return fetchSheetWishes(endpoint)
+      .then(setSheet)
+      .catch((error) => console.warn('Ucapan dari Google Sheet belum bisa dimuat.', error));
+  }
+
   loadFile(WISHES_FILE, 'json')
-    .then((data) => { shared = Array.isArray(data) ? data : []; })
-    .catch((error) => console.warn('Ucapan bersama belum bisa dimuat.', error))
-    .finally(render);
+    .then((data) => { fromFile = Array.isArray(data) ? data : []; setShared(); })
+    .catch((error) => console.warn('Ucapan bersama belum bisa dimuat.', error));
+  reload();
 
   render();
-  return { render };
+  return { render, reload, setSheet };
 }
 
 function setupRsvp(rsvp, title, guest) {
@@ -454,7 +491,8 @@ function setupRsvp(rsvp, title, guest) {
     document.getElementById('rsvp-to-field').hidden = false;
   }
 
-  const board = createWishBoard();
+  const endpoint = String(rsvp.wishesEndpoint || '').trim();
+  const board = createWishBoard(endpoint);
 
   form.querySelectorAll('[data-step]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -486,6 +524,18 @@ function setupRsvp(rsvp, title, guest) {
     const local = readLocalWishes().filter((item) => wishKey(item) !== wishKey(wish));
     const saved = saveLocalWishes([wish, ...local].slice(0, 20));
     board.render();
+
+    // Kirim ke Google Sheet lebih dulu supaya permintaannya sudah berangkat sebelum WhatsApp dibuka.
+    // Teks biasa (bukan application/json) supaya browser tidak perlu izin CORS tambahan.
+    if (endpoint && !form.elements.website?.value) {
+      fetch(endpoint, {
+        method: 'POST',
+        body: JSON.stringify({ ...wish, to: contact.name || '' }),
+      })
+        .then((response) => response.json())
+        .then((body) => { if (body?.ok && Array.isArray(body.wishes)) board.setSheet(body.wishes); })
+        .catch((error) => console.warn('Ucapan belum terkirim ke Google Sheet.', error));
+    }
 
     const lines = [
       `Assalamu'alaikum. Konfirmasi undangan ${title}`,

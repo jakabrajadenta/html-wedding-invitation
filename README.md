@@ -23,7 +23,9 @@ Tampilan alternatif bertema songket Minang (cokelat gelap, merah, emas) dengan b
 
 Form RSVP V2 sekarang sekaligus memposting ucapan dan membuka WhatsApp ke Jaka atau Elsha (dipilih tamu). Nomornya diatur di `rsvp.contacts` pada `data/wedding.json`.
 
-Situs ini statis (GitHub Pages), jadi browser tamu tidak bisa menulis ke repo. Karena itu ucapan disimpan di dua tempat:
+**Ucapan bersama lewat Google Sheets.** Isi `rsvp.wishesEndpoint` di `data/wedding.json` dengan URL aplikasi web Google Apps Script (berakhiran `/exec`). Kodenya ada di `tools/google-apps-script/Code.gs`, dan langkah pasangnya tertulis di bagian atas file itu. Setiap ucapan dikirim ke Sheet dan langsung terlihat di perangkat lain. Untuk menyembunyikan ucapan, isi kolom "Sembunyikan" di Sheet. Kalau `wishesEndpoint` kosong, halaman memakai cara di bawah.
+
+Situs ini statis (GitHub Pages), jadi browser tamu tidak bisa menulis ke repo. Tanpa Google Sheet, ucapan disimpan di dua tempat:
 
 - **`localStorage` di perangkat tamu.** Ucapan langsung tampil bagi pengirimnya dengan tanda "Terkirim dari perangkat ini". Tamu lain belum melihatnya.
 - **`data/ucapan.json`.** Ucapan yang tampil untuk semua tamu. File ini diperbarui dengan commit dari pesan WhatsApp yang masuk. Begitu ucapan yang sama (nama dan isi) masuk ke file ini, salinan lokal di perangkat pengirim otomatis tidak ditampilkan dua kali.

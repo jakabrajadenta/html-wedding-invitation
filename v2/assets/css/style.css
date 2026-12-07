@@ -963,3 +963,4 @@ body.is-open .bottom-nav { transform: translate(-50%, 0); }
 #wishes-more[hidden] { display: none; }
 @keyframes wish-in { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { .wish-card { animation: none; } }
+.form .trap { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
