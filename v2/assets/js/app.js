@@ -316,86 +316,6 @@ function renderGifts(accounts) {
   document.getElementById('gifts').replaceChildren(...nodes);
 }
 
-// Ucapan tamu disimpan di localStorage perangkat tamu sendiri, tanpa file JSON atau layanan luar.
-// Akibatnya ucapan hanya terlihat di perangkat pengirimnya; konfirmasi ke kami tetap lewat WhatsApp.
-const WISHES_KEY = 'undangan-elsha-jaka:ucapan';
-const WISHES_PAGE = 8;
-const WISHES_MAX = 20;
-
-function readLocalWishes() {
-  try {
-    const list = JSON.parse(localStorage.getItem(WISHES_KEY) || '[]');
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
-}
-
-function saveLocalWishes(list) {
-  try {
-    localStorage.setItem(WISHES_KEY, JSON.stringify(list));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function wishKey(wish) {
-  const norm = (text) => String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  return `${norm(wish.name)}|${norm(wish.message)}`;
-}
-
-function isAttending(attend) {
-  return /^insya allah hadir|^hadir/i.test(String(attend || ''));
-}
-
-function formatWishDate(value) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
-}
-
-function createWishBoard() {
-  const list = document.getElementById('wish-list');
-  const empty = document.getElementById('wishes-empty');
-  const more = document.getElementById('wishes-more');
-  const template = document.getElementById('wish-template');
-  let limit = WISHES_PAGE;
-
-  function render() {
-    const all = readLocalWishes()
-      .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
-    empty.hidden = all.length > 0;
-
-    const nodes = all.slice(0, limit).map((wish) => {
-      const node = template.content.cloneNode(true);
-      const name = String(wish.name || 'Tamu').trim();
-      node.querySelector('.wish-avatar').textContent = name.charAt(0).toUpperCase();
-      node.querySelector('.wish-name').textContent = name;
-      const sub = [formatWishDate(wish.date)];
-      if (isAttending(wish.attend)) sub.push(`${Number(wish.count) || 1} orang`);
-      node.querySelector('.wish-sub').textContent = sub.filter(Boolean).join(' · ');
-      const badge = node.querySelector('.wish-badge');
-      badge.textContent = isAttending(wish.attend) ? 'Hadir' : 'Berhalangan';
-      badge.classList.toggle('is-away', !isAttending(wish.attend));
-      const text = node.querySelector('.wish-text');
-      text.textContent = wish.message || (isAttending(wish.attend) ? 'Insya Allah hadir.' : 'Mohon maaf, belum dapat hadir.');
-      text.classList.toggle('is-plain', !wish.message);
-      return node;
-    });
-    list.replaceChildren(...nodes);
-    more.hidden = all.length <= limit;
-  }
-
-  more.addEventListener('click', () => {
-    limit += WISHES_PAGE;
-    render();
-  });
-
-  render();
-  return { render };
-}
-
 function setupRsvp(whatsapp, title, guest) {
   const form = document.getElementById('rsvp-form');
   const note = document.getElementById('rsvp-note');
@@ -403,8 +323,6 @@ function setupRsvp(whatsapp, title, guest) {
   const message = form.elements.message;
   const chars = document.getElementById('rsvp-chars');
   if (guest) form.elements.name.value = guest;
-
-  const board = createWishBoard();
 
   form.querySelectorAll('[data-step]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -423,29 +341,14 @@ function setupRsvp(whatsapp, title, guest) {
       note.hidden = false;
       return;
     }
-    const wish = {
-      name: form.elements.name.value.trim().slice(0, GUEST_NAME_MAX),
-      attend: form.elements.attend.value,
-      count: isAttending(form.elements.attend.value) ? Number(count.value) || 1 : 0,
-      message: message.value.trim(),
-      date: new Date().toISOString(),
-    };
-
-    // Kiriman ulang yang sama tidak membuat ucapan ganda.
-    const others = readLocalWishes().filter((item) => wishKey(item) !== wishKey(wish));
-    saveLocalWishes([wish, ...others].slice(0, WISHES_MAX));
-    board.render();
-
     const lines = [
       `Assalamu'alaikum. Konfirmasi undangan ${title}`,
-      `Nama: ${wish.name}`,
-      `Kehadiran: ${wish.attend}`,
+      `Nama: ${form.elements.name.value.trim()}`,
+      `Kehadiran: ${form.elements.attend.value}`,
+      `Jumlah: ${count.value} orang`,
     ];
-    if (wish.count) lines.push(`Jumlah: ${wish.count} orang`);
-    if (wish.message) lines.push(`Ucapan: ${wish.message}`);
+    if (message.value.trim()) lines.push(`Ucapan: ${message.value.trim()}`);
     burstConfetti();
-    note.textContent = 'Terima kasih! WhatsApp ke Jaka sedang dibuka.';
-    note.hidden = false;
     const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
     window.open(url, '_blank', 'noopener');
   });
@@ -526,7 +429,7 @@ function startPetals() {
   const items = Array.from({ length: 20 }, () => make(true));
 
   // Kelopak memudar saat melewati panel teks agar tulisan dan angka tetap terbaca.
-  const READABLE = '.text-plate, .gift-plate, .gift-bank, .guest-card, .chapter, .event-card, .form, .wish-card, .verse-card, .info-list li, .countdown-unit, .booth-stage, .section-title, .section-lead';
+  const READABLE = '.text-plate, .gift-plate, .gift-bank, .guest-card, .chapter, .event-card, .form, .verse-card, .info-list li, .countdown-unit, .booth-stage, .section-title, .section-lead';
   let zones = [];
   const refreshZones = () => {
     const offset = canvas.getBoundingClientRect().left;

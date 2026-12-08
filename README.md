@@ -19,10 +19,6 @@ Tampilan alternatif bertema songket Minang (cokelat gelap, merah, emas) dengan b
 - `?to=` dan `#bagian` berlaku juga, misalnya `v2/?to=Bapak%20Ahmad#acara`. Bagian tambahannya adalah `beranda` dan `photobooth`.
 - Photobooth butuh HTTPS (GitHub Pages) atau `localhost`. Foto hanya diproses di perangkat tamu.
 
-### Ucapan di V2 (tanpa database)
-
-Form RSVP V2 mengirim konfirmasi ke WhatsApp Jaka (`rsvp.whatsapp` di `data/wedding.json`) dan menyimpan ucapan di `localStorage` perangkat tamu. Ucapan itu tampil di bagian "Ucapan Anda" hanya di perangkat pengirimnya. Tidak ada file JSON atau layanan luar, jadi tamu lain tidak melihat ucapan tersebut.
-
 ## Versi 3 (pemandangan Minang)
 
 **Link V3:** https://jakabrajadenta.github.io/html-wedding-invitation/v3/
