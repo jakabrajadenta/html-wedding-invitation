@@ -316,13 +316,11 @@ function renderGifts(accounts) {
   document.getElementById('gifts').replaceChildren(...nodes);
 }
 
-// Ucapan tamu tanpa database:
-// - data/ucapan.json berisi ucapan yang sudah dimuat untuk semua tamu (diperbarui lewat commit).
-// - localStorage menyimpan ucapan yang dikirim dari perangkat ini, supaya langsung tampil
-//   bagi pengirimnya walau belum masuk ucapan.json.
-const WISHES_FILE = '../data/ucapan.json';
+// Ucapan tamu disimpan di localStorage perangkat tamu sendiri, tanpa file JSON atau layanan luar.
+// Akibatnya ucapan hanya terlihat di perangkat pengirimnya; konfirmasi ke kami tetap lewat WhatsApp.
 const WISHES_KEY = 'undangan-elsha-jaka:ucapan';
 const WISHES_PAGE = 8;
+const WISHES_MAX = 20;
 
 function readLocalWishes() {
   try {
@@ -360,28 +358,13 @@ function formatWishDate(value) {
 function createWishBoard() {
   const list = document.getElementById('wish-list');
   const empty = document.getElementById('wishes-empty');
-  const summary = document.getElementById('wishes-summary');
   const more = document.getElementById('wishes-more');
   const template = document.getElementById('wish-template');
-  let shared = [];
   let limit = WISHES_PAGE;
 
-  function merged() {
-    const sharedKeys = new Set(shared.map(wishKey));
-    const local = readLocalWishes()
-      .filter((wish) => !sharedKeys.has(wishKey(wish)))
-      .map((wish) => ({ ...wish, local: true }));
-    return [...local, ...shared]
-      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-  }
-
   function render() {
-    const all = merged();
-    const attending = all.filter((wish) => isAttending(wish.attend));
-    const guests = attending.reduce((sum, wish) => sum + (Number(wish.count) || 1), 0);
-    summary.textContent = all.length
-      ? `${all.length} ucapan · ${guests} tamu insya Allah hadir`
-      : '';
+    const all = readLocalWishes()
+      .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
     empty.hidden = all.length > 0;
 
     const nodes = all.slice(0, limit).map((wish) => {
@@ -398,14 +381,6 @@ function createWishBoard() {
       const text = node.querySelector('.wish-text');
       text.textContent = wish.message || (isAttending(wish.attend) ? 'Insya Allah hadir.' : 'Mohon maaf, belum dapat hadir.');
       text.classList.toggle('is-plain', !wish.message);
-      if (wish.local) {
-        const card = node.querySelector('.wish-card');
-        card.classList.add('is-local');
-        const mine = document.createElement('p');
-        mine.className = 'wish-local-note';
-        mine.textContent = 'Terkirim dari perangkat ini';
-        card.append(mine);
-      }
       return node;
     });
     list.replaceChildren(...nodes);
@@ -417,42 +392,17 @@ function createWishBoard() {
     render();
   });
 
-  loadFile(WISHES_FILE, 'json')
-    .then((data) => { shared = Array.isArray(data) ? data : []; })
-    .catch((error) => console.warn('Ucapan bersama belum bisa dimuat.', error))
-    .finally(render);
-
   render();
   return { render };
 }
 
-function setupRsvp(rsvp, title, guest) {
+function setupRsvp(whatsapp, title, guest) {
   const form = document.getElementById('rsvp-form');
   const note = document.getElementById('rsvp-note');
   const count = form.elements.count;
   const message = form.elements.message;
   const chars = document.getElementById('rsvp-chars');
   if (guest) form.elements.name.value = guest;
-
-  const contacts = (rsvp.contacts?.length ? rsvp.contacts : [{ name: '', whatsapp: rsvp.whatsapp }])
-    .filter((contact) => contact.whatsapp);
-  if (contacts.length > 1) {
-    const box = document.getElementById('rsvp-to');
-    box.replaceChildren(...contacts.map((contact, index) => {
-      const label = document.createElement('label');
-      label.className = 'choice';
-      const input = document.createElement('input');
-      input.type = 'radio';
-      input.name = 'to';
-      input.value = String(index);
-      input.checked = index === 0;
-      const span = document.createElement('span');
-      span.textContent = `WhatsApp ${contact.name}`;
-      label.append(input, span);
-      return label;
-    }));
-    document.getElementById('rsvp-to-field').hidden = false;
-  }
 
   const board = createWishBoard();
 
@@ -468,12 +418,11 @@ function setupRsvp(rsvp, title, guest) {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    if (!contacts.length) {
+    if (!whatsapp) {
       note.textContent = 'Nomor WhatsApp penerima konfirmasi belum diatur.';
       note.hidden = false;
       return;
     }
-    const contact = contacts[Number(form.elements.to?.value || 0)] || contacts[0];
     const wish = {
       name: form.elements.name.value.trim().slice(0, GUEST_NAME_MAX),
       attend: form.elements.attend.value,
@@ -482,9 +431,9 @@ function setupRsvp(rsvp, title, guest) {
       date: new Date().toISOString(),
     };
 
-    // Simpan ke perangkat ini. Kiriman ulang yang sama tidak membuat ucapan ganda.
-    const local = readLocalWishes().filter((item) => wishKey(item) !== wishKey(wish));
-    const saved = saveLocalWishes([wish, ...local].slice(0, 20));
+    // Kiriman ulang yang sama tidak membuat ucapan ganda.
+    const others = readLocalWishes().filter((item) => wishKey(item) !== wishKey(wish));
+    saveLocalWishes([wish, ...others].slice(0, WISHES_MAX));
     board.render();
 
     const lines = [
@@ -495,11 +444,9 @@ function setupRsvp(rsvp, title, guest) {
     if (wish.count) lines.push(`Jumlah: ${wish.count} orang`);
     if (wish.message) lines.push(`Ucapan: ${wish.message}`);
     burstConfetti();
-    note.textContent = saved
-      ? `Terima kasih! Ucapan Anda sudah diposting. WhatsApp ke ${contact.name || 'kami'} sedang dibuka.`
-      : `Terima kasih! WhatsApp ke ${contact.name || 'kami'} sedang dibuka.`;
+    note.textContent = 'Terima kasih! WhatsApp ke Jaka sedang dibuka.';
     note.hidden = false;
-    const url = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
+    const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join('\n'))}`;
     window.open(url, '_blank', 'noopener');
   });
 }
@@ -1044,7 +991,7 @@ async function init() {
     renderEvents(data.events, data.schedule, title);
     renderGuestInfo(data.guestInfo.items);
     renderGifts(data.gifts.accounts);
-    setupRsvp(data.rsvp, title, guest);
+    setupRsvp(data.rsvp.whatsapp, title, guest);
     setupPhotobooth(title, longDate);
     if (firstEvent.start) startCountdown(firstEvent.start);
     const playMusic = setupMusic(MUSIC.src);

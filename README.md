@@ -19,22 +19,9 @@ Tampilan alternatif bertema songket Minang (cokelat gelap, merah, emas) dengan b
 - `?to=` dan `#bagian` berlaku juga, misalnya `v2/?to=Bapak%20Ahmad#acara`. Bagian tambahannya adalah `beranda` dan `photobooth`.
 - Photobooth butuh HTTPS (GitHub Pages) atau `localhost`. Foto hanya diproses di perangkat tamu.
 
-### Ucapan & Doa di V2 (tanpa database)
+### Ucapan di V2 (tanpa database)
 
-Form RSVP V2 sekarang sekaligus memposting ucapan dan membuka WhatsApp ke Jaka atau Elsha (dipilih tamu). Nomornya diatur di `rsvp.contacts` pada `data/wedding.json`.
-
-Situs ini statis (GitHub Pages), jadi browser tamu tidak bisa menulis ke repo. Karena itu ucapan disimpan di dua tempat:
-
-- **`localStorage` di perangkat tamu.** Ucapan langsung tampil bagi pengirimnya dengan tanda "Terkirim dari perangkat ini". Tamu lain belum melihatnya.
-- **`data/ucapan.json`.** Ucapan yang tampil untuk semua tamu. File ini diperbarui dengan commit dari pesan WhatsApp yang masuk. Begitu ucapan yang sama (nama dan isi) masuk ke file ini, salinan lokal di perangkat pengirim otomatis tidak ditampilkan dua kali.
-
-Format satu ucapan:
-
-```json
-{ "name": "Nama Tamu", "attend": "Insya Allah hadir", "count": 2, "message": "Isi ucapan", "date": "2026-12-07T19:00:00+07:00" }
-```
-
-`attend` diisi `Insya Allah hadir` atau `Mohon maaf, belum dapat hadir`. Untuk yang berhalangan, `count` diisi `0`.
+Form RSVP V2 mengirim konfirmasi ke WhatsApp Jaka (`rsvp.whatsapp` di `data/wedding.json`) dan menyimpan ucapan di `localStorage` perangkat tamu. Ucapan itu tampil di bagian "Ucapan Anda" hanya di perangkat pengirimnya. Tidak ada file JSON atau layanan luar, jadi tamu lain tidak melihat ucapan tersebut.
 
 ## Versi 3 (pemandangan Minang)
 
